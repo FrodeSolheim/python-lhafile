@@ -33,7 +33,7 @@ It does not:
 - open archives with level 3 headers, or with members compressed in other ways (such as `-lh1-` or `-lh4-`);
 - decode names in other encodings (such as the Shift JIS of Japanese archivers).
 
-The changes in each release are in [CHANGELOG.md](CHANGELOG.md).
+The changes in each release are in [CHANGELOG.md](https://github.com/FrodeSolheim/python-lhafile/blob/main/CHANGELOG.md).
 
 ## Origin
 
@@ -41,4 +41,4 @@ This project is an updated version of Hidekazu Ohnishi's lhafile (formerly at ht
 
 ## Licence
 
-BSD 3-Clause, in [COPYING.txt](COPYING.txt).
+BSD 3-Clause, in [COPYING.txt](https://github.com/FrodeSolheim/python-lhafile/blob/main/COPYING.txt).

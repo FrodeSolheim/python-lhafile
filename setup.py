@@ -7,6 +7,7 @@
 # For more information see the COPYING.txt file in this directory.
 
 from setuptools import setup, Extension
+import os.path
 import sys
 import platform
 
@@ -24,14 +25,17 @@ lzhlib = Extension(
     sources=["lzhlib.c"],
 )
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md"),
+          encoding="UTF-8") as f:
+    long_description = f.read()
+
 setup(
     name="lhafile",
     packages=["lhafile"],
     version="0.4.0",
     description="LHA archive support for Python",
-    long_description="""\
-A python package that handles .lha archives, with an interface similar to the
-zipfile module found in the standard library.""",
+    long_description=long_description,
+    long_description_content_type="text/markdown",
     author="Hidekazu Ohnishi",
     author_email="the-o@neotitans.net",
     maintainer="Frode Solheim",
@@ -44,9 +48,10 @@ zipfile module found in the standard library.""",
         "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
         "License :: OSI Approved :: BSD License",
-        "Programming Language :: Python :: 2",
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3 :: Only",
         "Topic :: System :: Archiving",
     ],
     ext_modules=[lzhlib],
+    python_requires=">=3.9",
 )
