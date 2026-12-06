@@ -3,6 +3,7 @@ python-lhafile (0.4.0-0) unstable; urgency=low
   * Amiga protection bits, the attribute byte and the OS ID (LhaInfo.attribute,
     os_id and amiga_protection)
   * Reading a directory member raises "name is directory"
+  * LhaInfo.is_dir()
   * The tests run under Python 3
 
  -- Frode Solheim <frode@solheim.dev>  Sun, 06 Dec 2026 12:01:39 +0100

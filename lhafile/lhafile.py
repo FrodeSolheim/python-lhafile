@@ -139,6 +139,10 @@ class LhaInfo(object):
         self.os_id = None
         self.amiga_protection = None
 
+    def is_dir(self):
+        """Return True if this member is a directory (as zipfile.ZipInfo.is_dir)."""
+        return self.compress_type == b'-lhd-'
+
     def __str__(self):
         return '%s %s %08X %d %04X' % (self.filename, self.file_size,
                                        self.file_offset, self.compress_size, self.CRC)

@@ -114,14 +114,24 @@ class AttributeTest(unittest.TestCase):
         self.assertIsNone(result.amiga_protection)
 
 
+def directory_member():
+    return level1(0x00, lhafile.OS_ID_AMIGA, [(0x02, b"dir")], name=b"", method=b"-lhd-",
+                  data=b"")
+
+
 class DirectoryTest(unittest.TestCase):
     def test_reading_a_directory_member_says_it_is_a_directory(self):
-        member = level1(0x00, lhafile.OS_ID_AMIGA, [(0x02, b"dir")], name=b"", method=b"-lhd-",
-                        data=b"")
-        archive = lhafile.LhaFile(io.BytesIO(member + b"\x00"))
+        archive = lhafile.LhaFile(io.BytesIO(directory_member() + b"\x00"))
         (result,) = archive.infolist()
         with self.assertRaisesRegex(RuntimeError, "name is directory"):
             archive.read(result.filename)
+
+    def test_is_dir(self):
+        archive = lhafile.LhaFile(io.BytesIO(directory_member() + level1(0x00, lhafile.OS_ID_AMIGA)
+                                                + b"\x00"))
+        directory, file = archive.infolist()
+        self.assertTrue(directory.is_dir())
+        self.assertFalse(file.is_dir())
 
 
 if __name__ == "__main__":
