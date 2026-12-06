@@ -95,8 +95,7 @@ class TestSequenceFunctions(unittest.TestCase):
     def testlhafile_infolist(self):
         for lzhname in self.lzhnames:
             lha = lhafile.Lhafile(os.path.join(HERE, lzhname))
-            # Level 0 headers keep the "\\" of MS-DOS archivers in the names.
-            files = [info.filename.replace("\\", "/") for info in lha.infolist()]
+            files = [info.filename for info in lha.infolist()]
             for filename in self.datasets.keys():
                 self.assertIn(filename, files)
                 del files[files.index(filename)]
@@ -105,12 +104,10 @@ class TestSequenceFunctions(unittest.TestCase):
     def testlhafile_read(self):
         for lzhname in self.lzhnames:
             lha = lhafile.Lhafile(os.path.join(HERE, lzhname))
-            files = dict(
-                (info.filename.replace("\\", "/"), info.filename) for info in lha.infolist())
             datafiles = sorted(self.datasets.keys())
             for filename in datafiles:
                 try:
-                    data = lha.read(files[filename])
+                    data = lha.read(filename)
                 except Exception as e:
                     self.fail("Decode error happened in %s" % (filename,))
                 if data == self.datasets[filename]:

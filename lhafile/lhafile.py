@@ -37,8 +37,6 @@ try:
 except ImportError:
     from io import BytesIO as BytesOrStringIO
 import datetime
-import os
-import os.path
 import struct
 import sys
 import lzhlib
@@ -48,6 +46,11 @@ crc16 = lzhlib.crc16
 
 # The OS ID of headers written on an Amiga.
 OS_ID_AMIGA = 0x41
+
+# The OS IDs of systems where a backslash in a name is a character, not a separator: Amiga, UNIX
+# and Mac OS. In names from other systems (and in level 0 headers, which have no OS ID), backslashes
+# separate directories, and become "/" as in LHa for UNIX.
+OS_IDS_WITH_BACKSLASH_NAMES = (OS_ID_AMIGA, 0x55, 0x6D)
 
 
 def amiga_protection(attribute):
@@ -333,9 +336,11 @@ class LhaFile(object):
         else:
             #print(repr(directory))
             # FIXME: hardcoding ISO-8859-1 is not very nice
-            directory = directory.decode("ISO-8859-1")
-            directory = os.sep.join(directory.split('\xff'))
-            filename = os.path.join(directory, filename)
+            directory = directory.decode("ISO-8859-1").replace("\xff", "/")
+            if directory and not directory.endswith("/"):
+                filename = directory + "/" + filename
+            else:
+                filename = directory + filename
 
         if os_identifier == OS_ID_AMIGA:
             protection = amiga_protection(attribute)
@@ -361,6 +366,10 @@ class LhaFile(object):
 
         if "\x00" in info.filename:
             info.filename, info.comment = info.filename.split("\x00")
+        if os_identifier not in OS_IDS_WITH_BACKSLASH_NAMES:
+            info.filename = info.filename.replace("\\", "/")
+            if info.directory is not None:
+                info.directory = info.directory.replace("\\", "/")
 
         return info
 

@@ -17,5 +17,8 @@ Changes include:
   `os_id` and `amiga_protection`; `amiga_protection()` for level 0 headers, which
   have no OS ID).
 - `LhaInfo.is_dir()`, as in zipfile.
+- Member names separate directories with `/` on every platform, as in zipfile
+  (Windows too), also in archives from MS-DOS and Windows, which use `\`. In
+  names from Amiga, UNIX and Mac OS archives, a `\` stays.
 - Support for archives with ISO-8859-1 filenames.
 - Fixed a bug causing crashes in lzhlib.
