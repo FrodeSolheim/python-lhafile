@@ -377,6 +377,8 @@ class LhaFile(object):
         if not self.fp:
             raise RuntimeError("Attempt to read LZH archive that was already closed")
         info = self.NameToInfo[name]
+        if info.compress_type == b'-lhd-':
+            raise RuntimeError("name is directory")
         if info.compress_type in Lhafile.SUPPORTED_COMPRESS_TYPE:
             self.fp.seek(info.file_offset)
             fin = BytesOrStringIO(self.fp.read(info.compress_size))
@@ -397,8 +399,6 @@ class LhaFile(object):
 
             fout.seek(0)
             bytes = fout.read()
-        elif info.commpress_type == '-lhd-':
-            raise RuntimeError("name is directory")
         else:
             raise RuntimeError("Unsupport format")
         return bytes

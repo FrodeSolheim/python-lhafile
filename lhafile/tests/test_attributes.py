@@ -1,5 +1,5 @@
 # -*- coding:utf-8 -*-
-"""Tests of the attribute byte, the OS ID and the Amiga protection bits.
+"""Tests of the attribute byte, the OS ID, the Amiga protection bits and directory members.
 
 The archives are made here, with stored (-lh0-) members, so that each header has exactly the
 fields a test needs.
@@ -39,12 +39,12 @@ def level0(attribute, name=b"file"):
     return struct.pack("<BB", len(body), sum(bytearray(body)) & 0xFF) + body + DATA
 
 
-def level1(attribute, os_id, headers=(), name=b"file"):
+def level1(attribute, os_id, headers=(), name=b"file", method=b"-lh0-", data=DATA):
     first_size, exts = ext_headers(list(headers))
-    body = (b"-lh0-" + struct.pack("<II", len(DATA) + len(exts), len(DATA)) + DOS_TIME
+    body = (method + struct.pack("<II", len(data) + len(exts), len(data)) + DOS_TIME
             + struct.pack("<BBB", attribute, 1, len(name)) + name
-            + struct.pack("<HB", crc16(DATA), os_id) + first_size)
-    return struct.pack("<BB", len(body), sum(bytearray(body)) & 0xFF) + body + exts + DATA
+            + struct.pack("<HB", crc16(data), os_id) + first_size)
+    return struct.pack("<BB", len(body), sum(bytearray(body)) & 0xFF) + body + exts + data
 
 
 def level2(attribute, os_id, headers=(), name=b"file"):
@@ -112,6 +112,16 @@ class AttributeTest(unittest.TestCase):
         self.assertEqual(result.attribute, 0x20)
         self.assertEqual(result.os_id, ord("U"))
         self.assertIsNone(result.amiga_protection)
+
+
+class DirectoryTest(unittest.TestCase):
+    def test_reading_a_directory_member_says_it_is_a_directory(self):
+        member = level1(0x00, lhafile.OS_ID_AMIGA, [(0x02, b"dir")], name=b"", method=b"-lhd-",
+                        data=b"")
+        archive = lhafile.LhaFile(io.BytesIO(member + b"\x00"))
+        (result,) = archive.infolist()
+        with self.assertRaisesRegex(RuntimeError, "name is directory"):
+            archive.read(result.filename)
 
 
 if __name__ == "__main__":
