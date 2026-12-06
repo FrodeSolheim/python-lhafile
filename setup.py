@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 #
 # Copyright (C) 2010 Hidekazu Ohnishi
-# Copyright (C) 2014-2021 Frode Solheim
+# Copyright (C) 2014-2026 Frode Solheim
 #
 # This software is released under the terms of the BSD license.
 # For more information see the COPYING.txt file in this directory.

@@ -1,6 +1,6 @@
 # Changelog
 
-The releases of lhafile, newest first. Versions 0.2.2, 0.3.0 and 0.3.1 are on [PyPI](https://pypi.org/project/lhafile/#history); the versions between them were not released.
+The releases of lhafile, newest first.
 
 ## 0.4.1 (2026-12-06)
 
