@@ -32,7 +32,7 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md"),
 setup(
     name="lhafile",
     packages=["lhafile"],
-    version="0.4.0",
+    version="0.4.1",
     description="LHA archive support for Python",
     long_description=long_description,
     long_description_content_type="text/markdown",

@@ -24,7 +24,7 @@ for info in archive.infolist():
 - File comments, as Amiga archivers store them (file notes).
 - The attribute byte, the OS ID and Amiga protection bits (`LhaInfo.attribute`, `os_id` and `amiga_protection`, as AmigaDOS lists them, such as `----rwed`; `amiga_protection()` for level 0 headers, which have no OS ID).
 - Names and comments are decoded as ISO-8859-1.
-- Wheels for CPython 3.9 and later on Linux, macOS and Windows. Elsewhere, pip builds it from the source distribution, which needs a C compiler.
+- Wheels for CPython 3.9 and later on Linux, macOS and Windows, on x86 and ARM64. Elsewhere, pip builds it from the source distribution, which needs a C compiler.
 
 It does not:
 

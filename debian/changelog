@@ -1,3 +1,9 @@
+python-lhafile (0.4.1-0) unstable; urgency=low
+
+  * Wheels for Linux and Windows on ARM64
+
+ -- Frode Solheim <frode@solheim.dev>  Sun, 06 Dec 2026 13:05:55 +0100
+
 python-lhafile (0.4.0-0) unstable; urgency=low
 
   * Amiga protection bits, the attribute byte and the OS ID (LhaInfo.attribute,

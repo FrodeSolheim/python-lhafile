@@ -2,6 +2,10 @@
 
 The releases of lhafile, newest first. Versions 0.2.2, 0.3.0 and 0.3.1 are on [PyPI](https://pypi.org/project/lhafile/#history); the versions between them were not released.
 
+## 0.4.1 (2026-12-06)
+
+- Wheels for Linux (glibc and musl) and Windows on ARM64.
+
 ## 0.4.0 (2026-12-06)
 
 Added:
