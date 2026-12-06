@@ -46,6 +46,20 @@ import lzhlib
 
 crc16 = lzhlib.crc16
 
+# The OS ID of headers written on an Amiga.
+OS_ID_AMIGA = 0x41
+
+
+def amiga_protection(attribute):
+    """Amiga protection bits as AmigaDOS lists them ("----rwed") from an attribute byte.
+
+    Amiga LhA stores the low byte of the protection bits there, with r, w, e and d set when they
+    are denied, as AmigaDOS does.
+    """
+    bits = attribute ^ 0x0F
+    return "".join(
+        flag if bits & (0x80 >> i) else "-" for i, flag in enumerate("hsparwed"))
+
 
 if sys.version_info[0] == 3:
     string_types = (str,)
@@ -95,6 +109,9 @@ class LhaInfo(object):
         'CRC',
         'compress_size',
         'file_size',
+        'attribute',
+        'os_id',
+        'amiga_protection',
         )
 
     def __init__(self):
@@ -118,6 +135,9 @@ class LhaInfo(object):
         self.CRC = None
         self.compress_size = None
         self.file_size = None
+        self.attribute = None
+        self.os_id = None
+        self.amiga_protection = None
 
     def __str__(self):
         return '%s %s %08X %d %04X' % (self.filename, self.file_size,
@@ -129,7 +149,7 @@ class LhaInfo(object):
                 self.create_version, self.extract_version, self.reserved,
                 self.flag_bits, self.volume, self.internal_attr, self.external_attr,
                 self.header_offset, self.file_offset, self.CRC, self.compress_size,
-                self.file_size)
+                self.file_size, self.attribute, self.os_id, self.amiga_protection)
 
     def __setstate__(self, state):
         (self.orig_filename, self.filename, self.directory, self.date_time,
@@ -137,7 +157,7 @@ class LhaInfo(object):
          self.create_version, self.extract_version, self.reserved,
          self.flag_bits, self.volume, self.internal_attr, self.external_attr,
          self.header_offset, self.file_offset, self.CRC, self.compress_size,
-         self.file_size) = state
+         self.file_size, self.attribute, self.os_id, self.amiga_protection) = state
 
 
 class LhaFile(object):
@@ -233,6 +253,7 @@ class LhaFile(object):
             sum_ext_header_size = 0
             directory = None
             comment = None
+        attribute = reserved
         while ext_header_size != 0:
             sum_ext_header_size += ext_header_size
             if not is_read(ext_header_size):
@@ -260,6 +281,10 @@ class LhaFile(object):
                     raise BadLhafile("file is broken")
                 attr, ext_header_size \
                     = unpack('<HH', fp.read(4))
+                # As LHa for UNIX: in generic, Amiga, Human68K and MS-DOS archives, the attribute
+                # here replaces the one in the header (where it writes 0x20 in level 2 headers).
+                if os_identifier in (0x00, OS_ID_AMIGA, 0x48, 0x4D):
+                    attribute = attr & 0xFF
             else:
                 # Skip the other
                 dummy, ext_header_size \
@@ -308,23 +333,10 @@ class LhaFile(object):
             directory = os.sep.join(directory.split('\xff'))
             filename = os.path.join(directory, filename)
 
-        # OSIDs based on
-        # http://dangan.g.dgdg.jp/en/Content/Program/Java/jLHA/Notes/OSID.html
-        os_identifiers = { 0x41: 'Amiga', 0x4D: 'MS-DOS', 0x32: 'OS/2', 0x39: 'OS-9',
-                          0x4B: 'OS/68K', 0x33: 'OS/386', 0x48: 'Human68K', 0x55: 'UNIX',
-                          0x43: 'CP/M', 0x46: 'FLEX', 0x6D: 'Macintosh', 0x52: 'Runser',
-                          0x54: 'TownOS', 0x58: 'XOSK', 0x77: 'Windows95', 0x57: 'WindowsNT',
-                          0x00: 'generic/MS-DOS', 0x4A: 'Java' }
-        create_system = os_identifiers.get(os_identifier, '')
-
-        # set protection bits for Amiga archives
-        if create_system == 'Amiga' or ( os_level == 0 and reserved not in (0x20, 0x80) ):
-            flag_bits_bin = bin(reserved ^ 0b00001111)[2:].zfill(8)
-            default_flags = 'hsparwed'
-            flag_bits = ''.join([ flag[1] if flag[0] == '1' else '-' for flag in zip(
-                                flag_bits_bin, default_flags)])
+        if os_identifier == OS_ID_AMIGA:
+            protection = amiga_protection(attribute)
         else:
-            flag_bits = None
+            protection = None
 
         info.directory = directory
         info.filename = filename
@@ -339,8 +351,9 @@ class LhaFile(object):
         info.comment = comment
         info.compress_type = signature
         info.date_time = date_time
-        info.create_system = create_system
-        info.flag_bits = flag_bits
+        info.attribute = attribute
+        info.os_id = os_identifier
+        info.amiga_protection = protection
 
         if "\x00" in info.filename:
             info.filename, info.comment = info.filename.split("\x00")

@@ -13,5 +13,8 @@ Changes include:
 
 - Support for Python 3.x.
 - Support file notes (as found in Amiga .lha files).
+- The attribute byte, the OS ID and Amiga protection bits (`LhaInfo.attribute`,
+  `os_id` and `amiga_protection`; `amiga_protection()` for level 0 headers, which
+  have no OS ID).
 - Support for archives with ISO-8859-1 filenames.
 - Fixed a bug causing crashes in lzhlib.
