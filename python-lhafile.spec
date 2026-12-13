@@ -8,7 +8,9 @@ Group: Development/Libraries
 Name: %{name}
 Version: %{version}
 Release: %{release}%{?dist}
-Source0: %{name}-%{unmangled_version}.tar.xz
+# The source distribution on PyPI, which OBS's download_files service fetches (see
+# fsbuild/obs-files.sh).
+Source0: https://files.pythonhosted.org/packages/source/l/lhafile/lhafile-%{unmangled_version}.tar.gz
 License: BSD-3-Clause
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot
 Prefix: %{_prefix}
@@ -35,7 +37,7 @@ in FS-UAE Launcher to index and extract files from .lha archives. The project
 consists of a Python package (lhafile) and a C extension for Python (lzhlib).
 
 %prep
-%setup -n %{name}-%{unmangled_version}
+%setup -n lhafile-%{unmangled_version}
 
 %build
 env CFLAGS="$RPM_OPT_FLAGS" %{__python3} setup.py build
