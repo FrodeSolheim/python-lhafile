@@ -4,7 +4,7 @@
 # Puts python-lhafile.spec, python-lhafile.dsc and python-lhafile-debian.tar.xz
 # (fsbuild/obs-files.sh) in the GitHub release, and runs the OBS package's source services, which
 # fetch them and the sdist from PyPI; OBS keeps what they fetch, and builds from it. The token in the
-# secret OBS_TOKEN can only run those services (osc token --create --operation runservice
+# secret OBS_SERVICE_TOKEN can only run those services (osc token --create --operation runservice
 # home:FrodeSolheim python-lhafile). The package's _service:
 #
 #   <services>
@@ -83,12 +83,12 @@ jobs:
 
       - name: Run the OBS package's source services
         env:
-          OBS_TOKEN: ${{ secrets.OBS_TOKEN }}
+          OBS_SERVICE_TOKEN: ${{ secrets.OBS_SERVICE_TOKEN }}
         run: |
-          if [ -z "$OBS_TOKEN" ]; then
-              echo "::warning::No OBS_TOKEN secret: the OBS package was not updated."
+          if [ -z "$OBS_SERVICE_TOKEN" ]; then
+              echo "::warning::No OBS_SERVICE_TOKEN secret: the OBS package was not updated."
               exit 0
           fi
           curl --fail-with-body --silent --show-error -X POST \
-              -H "Authorization: Token $OBS_TOKEN" \
+              -H "Authorization: Token $OBS_SERVICE_TOKEN" \
               "https://api.opensuse.org/trigger/runservice?project=home:FrodeSolheim&package=python-lhafile"
