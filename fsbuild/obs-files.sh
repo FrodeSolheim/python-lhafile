@@ -13,7 +13,8 @@
 # - python-lhafile.dsc, for OBS's debtransform, without a list of files: DEBTRANSFORM-TAR names the
 #   sdist and DEBTRANSFORM-FILES-TAR the debian folder, and debtransform makes the Debian source
 #   package from them when OBS builds.
-# - python-lhafile-debian.tar.xz: the debian folder of this repository (the sdist has none).
+# - debian.tar.xz: the debian folder of this repository (the sdist has none). The name matters:
+#   OBS runs debtransform only when a source file's name starts with "debian.".
 #
 # The OBS package fetches the three files with its source services (download_url) and the sdist
 # named in the spec (download_files). The versions in setup.py, the spec and debian/changelog must
@@ -57,11 +58,11 @@ awk '
     { skip = 0; print }
     END {
         print "DEBTRANSFORM-TAR: " sdist
-        print "DEBTRANSFORM-FILES-TAR: python-lhafile-debian.tar.xz"
+        print "DEBTRANSFORM-FILES-TAR: debian.tar.xz"
     }
 ' sdist="$SDIST_NAME" "python-lhafile_$VERSION-0.dsc" > "$OUTPUT_DIR/python-lhafile.dsc"
 
-(cd "$PROJECT_DIR" && tar cfJ "$OUTPUT_DIR/python-lhafile-debian.tar.xz" debian)
+(cd "$PROJECT_DIR" && tar cfJ "$OUTPUT_DIR/debian.tar.xz" debian)
 cp "$PROJECT_DIR/python-lhafile.spec" "$OUTPUT_DIR/python-lhafile.spec"
-echo "Made python-lhafile.spec, python-lhafile.dsc and python-lhafile-debian.tar.xz for" \
+echo "Made python-lhafile.spec, python-lhafile.dsc and debian.tar.xz for" \
     "$SDIST_NAME in $OUTPUT_DIR"

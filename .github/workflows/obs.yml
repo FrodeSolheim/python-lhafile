@@ -1,7 +1,7 @@
 # Updates the OBS package home:FrodeSolheim/python-lhafile for a release, once the release is on
 # PyPI (after the workflow "Upload Python Package"), or by hand for a release tag (Run workflow).
 #
-# Puts python-lhafile.spec, python-lhafile.dsc and python-lhafile-debian.tar.xz
+# Puts python-lhafile.spec, python-lhafile.dsc and debian.tar.xz
 # (fsbuild/obs-files.sh) in the GitHub release, and runs the OBS package's source services, which
 # fetch them and the sdist from PyPI; OBS keeps what they fetch, and builds from it. The token in the
 # secret OBS_SERVICE_TOKEN can only run those services (osc token --create --operation runservice
@@ -15,7 +15,7 @@
 #       <param name="url">https://github.com/FrodeSolheim/python-lhafile/releases/latest/download/python-lhafile.dsc</param>
 #     </service>
 #     <service name="download_url">
-#       <param name="url">https://github.com/FrodeSolheim/python-lhafile/releases/latest/download/python-lhafile-debian.tar.xz</param>
+#       <param name="url">https://github.com/FrodeSolheim/python-lhafile/releases/latest/download/debian.tar.xz</param>
 #     </service>
 #     <service name="download_files"/>
 #   </services>
